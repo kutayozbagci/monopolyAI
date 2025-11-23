@@ -1,0 +1,182 @@
+import random
+from player import Player
+from randomPlayer import randomPlayer
+
+class SimplifiedMonopoly:
+    def __init__(self):
+        self.board = [
+                -2,     # Corner 0 (GO)
+                0, 0, 0,  # Set 0 (Properties 1-3)
+                0, 0, 0,  # Set 1 (Properties 4-6)
+                -2,     # Corner 7 (Jail)
+                0, 0, 0,  # Set 2 (Properties 8-10)
+                0, 0, 0,  # Set 3 (Properties 11-13)
+                -2,     # Corner 14 (Free Parking)
+                0, 0, 0,  # Set 4 (Properties 15-17)
+                0, 0, 0,  # Set 5 (Properties 18-20)
+                -2,     # Corner 21 (Go to Jail)
+                0, 0, 0,  # Set 6 (Properties 22-24)
+                0, 0, 0   # Set 7 (Properties 25-27)
+            ]
+        
+        self.player1 = Player()
+        self.player2 = randomPlayer()
+        
+    def run(self):
+        self.reset()
+        if random.random() < 0.5:
+            for i in range(250):
+                #player1
+                dice = self.rollDice();
+                self.player1.move(self.board, dice)
+                act = "nothing";
+                while act != "pass":
+                    act = self.player1.act(self.board)
+                    if self.player1.state["game_over"] == True:
+                        if self.player1.brain.rewards:
+                            self.player1.brain.rewards[-1] -= 1000
+                        self.player1.brain.finish_episode()
+                        return "player2"
+                
+                self.switchBoard()
+                
+                #player2
+                dice = self.rollDice();
+                self.player2.move(self.board, dice)
+                act = "nothing";
+                while act != "pass":
+                    act = self.player2.act(self.board)
+                    if self.player2.state["game_over"] == True:
+                        if self.player1.brain.rewards:
+                            self.player1.brain.rewards[-1] += 1000
+                        self.player1.brain.finish_episode()
+                        return "player1"
+                    
+                self.switchBoard()
+            
+            winner = self.determineWinner();
+            if winner == "player1":
+                # self.player2.brain.store_reward(-1000)
+                if self.player1.brain.rewards:
+                    self.player1.brain.rewards[-1] += 1000
+            if winner == "player2":
+                if self.player1.brain.rewards:
+                    self.player1.brain.rewards[-1] -= 1000
+                
+                # self.player2.brain.store_reward(+1000)
+            
+            self.player1.brain.finish_episode()
+            # self.player2.brain.finish_episode()
+            
+            return winner
+            
+        
+        
+        else:
+            for i in range(250):
+                #player2
+                dice = self.rollDice();
+                self.player2.move(self.board, dice)
+                act = "nothing";
+                while act != "pass":
+                    act = self.player2.act(self.board)
+                    if self.player2.state["game_over"] == True:
+                        if self.player1.brain.rewards:
+                            self.player1.brain.rewards[-1] += 1000
+                        self.player1.brain.finish_episode()
+                        return "player1"
+                    
+                self.switchBoard()
+                
+                #player1
+                dice = self.rollDice();
+                self.player1.move(self.board, dice)
+                act = "nothing";
+                while act != "pass":
+                    act = self.player1.act(self.board)
+                    if self.player1.state["game_over"] == True:
+                        if self.player1.brain.rewards:
+                            self.player1.brain.rewards[-1] -= 1000
+                        self.player1.brain.finish_episode()
+                        return "player2"
+                
+                self.switchBoard()
+                
+            self.switchBoard()
+            winner = self.determineWinner();
+            if winner == "player1":
+                # self.player2.brain.store_reward(-1000)
+                if self.player1.brain.rewards:
+                    self.player1.brain.rewards[-1] += 1000
+            if winner == "player2":
+                if self.player1.brain.rewards:
+                    self.player1.brain.rewards[-1] -= 1000
+                
+                # self.player2.brain.store_reward(+1000)
+            
+            self.player1.brain.finish_episode()
+            # self.player2.brain.finish_episode()
+            
+            return winner
+            
+    
+    def rollDice(self):
+        return random.randint(1, 6) + random.randint(1, 6)
+    
+    def switchBoard(self):
+        self.board = [-x for x in self.board]
+    
+    def determineWinner(self):
+        value1 = self.player1.calculateValue(self.board)
+        self.switchBoard()
+        value2 = self.player2.calculateValue(self.board)
+        if value1 > value2:
+            return "player1"
+        else:
+            return "player2"
+    
+    def reset(self):
+        self.board = [
+                -2,     # Corner 0 (GO)
+                0, 0, 0,  # Set 0 (Properties 1-3)
+                0, 0, 0,  # Set 1 (Properties 4-6)
+                -2,     # Corner 7 (Jail)
+                0, 0, 0,  # Set 2 (Properties 8-10)
+                0, 0, 0,  # Set 3 (Properties 11-13)
+                -2,     # Corner 14 (Free Parking)
+                0, 0, 0,  # Set 4 (Properties 15-17)
+                0, 0, 0,  # Set 5 (Properties 18-20)
+                -2,     # Corner 21 (Go to Jail)
+                0, 0, 0,  # Set 6 (Properties 22-24)
+                0, 0, 0   # Set 7 (Properties 25-27)
+            ]
+        
+        self.player1.state = {
+            "current_cash": 800,
+            "position": 0,
+            "mortgaged_properties": [],
+            "turn_count": 0,
+            "property_price": 100,
+            "mortgage_value": 50,
+            "unmortgage_cost": 60,
+            "rent_for_one_card": 15,
+            "rent_for_two_card": 30,
+            "rent_for_three_card": 70,
+            "go_reward": 100,
+            "game_over": False
+        }
+        
+        self.player2.state = {
+            "current_cash": 800,
+            "position": 0,
+            "mortgaged_properties": [],
+            "turn_count": 0,
+            "property_price": 100,
+            "mortgage_value": 50,
+            "unmortgage_cost": 60,
+            "rent_for_one_card": 15,
+            "rent_for_two_card": 30,
+            "rent_for_three_card": 70,
+            "go_reward": 100,
+            "game_over": False
+        }

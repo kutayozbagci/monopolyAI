@@ -1,0 +1,146 @@
+report day one
+
+setup done 
+simple bard with 2 players 
+managed to hit 100% win rate against random
+
+
+
+
+add different property prices 
+add jail and some random cards
+maybe add buy house 
+make it 4 player 
+make morgage and unmorgage selection better 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+can be done
+
+    def handle_bankruptcy(self, player):
+        """Handle bankruptcy for specified player"""
+        if player == "ai":
+            # Transfer AI properties to opponent
+            for i, prop in enumerate(self.state["board"]):
+                if prop == 1:
+                    self.state["board"][i] = 2
+            self.state["mortgaged_properties"] = []
+            self.state["current_cash"] = 0
+            self.state["game_over"] = True
+            return "ai_bankrupted"
+        else:
+            # Transfer opponent properties to AI
+            for i, prop in enumerate(self.state["board"]):
+                if prop == 2:
+                    self.state["board"][i] = 1
+            self.state["opponent_mortgaged_properties"] = []
+            self.state["opponent_cash"] = 0
+            self.state["game_over"] = True
+            return "opponent_bankrupted"
+            
+            
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+change the morgaging dynamic for both
+change the buying dynamic for both
+change the rents for all
+
+
+def choose_what_to_mortgage_for_ai(self):
+        # returns the index of the most unimportent property of AI
+        # makes the choice according to the number of the cards from the same color proprty
+        # returns a reward value for this action according to the importance of the property
+        # returns -1 -1 if the ai has no property left to mortgage
+        pass
+
+    def choose_what_to_unmortgage_for_ai(self):
+        # returns the index of the most important mortgaged property of AI
+        # # makes the choice according to the number of the cards from the same color proprty
+        # returns a reward value for this action according to the importance of the property
+        # returns -1 -1 if the ai has no property to unmortgage
+        pass
+
+    def choose_what_to_mortgage_for_opponent(self):
+        # returns the index of the most unimportent property of the oppoonent
+        # makes the choice according to the number of of the cards from the same color proprty
+        # returns a reward value for this action according to the importance of the property
+        # returns -1 -1 if the ai has no property left to mortgage
+        pass
+
+    def choose_what_to_unmortgage_for_opponent(self):
+        # returns the index of the most important mortgaged property of opponent
+        # # makes the choice according to the number of the cards from the same color proprty
+        # returns a reward value for this action according to the importance of the property
+        # returns -1 -1 if the opponent has no property to unmortgage
+        pass
+
+    def should_ai_buy(self):
+        # returns a reward value for buying that particular property
+        pass
+
+    def should_opponent_buy(self):
+        # returns a reward value for buying that particular property
+        pass
+
+    # and finally when it is ai s turn it should have a threshold reward and if unmorgageing / buying passes that limit buys
+    # this is for when ai is on empty property
+
+    # ai also gets rewards for survivving so it decides should it morgage or pass according to that threshold
+    # this is for when ai is on enemy property
